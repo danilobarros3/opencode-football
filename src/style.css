@@ -1,0 +1,18 @@
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { display: flex; align-items: center; justify-content: center; }
+canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+#game { position: relative; z-index: 1; }
+
+/* Title artwork: fills the window behind the game canvas (size/position set by fitTitleArt in main.ts). */
+#title-art { position: fixed; inset: 0; z-index: 0; background: #000; overflow: hidden; }
+#title-art[hidden] { display: none; }
+#title-box { position: absolute; }
+#title-box img, #title-press { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Intro animation: same full-window fit as the title art; #intro-flash does the fade in / white flash. */
+#intro-art { position: fixed; inset: 0; z-index: 2; background: #000; overflow: hidden; }
+#intro-art[hidden] { display: none; }
+#intro-box { position: absolute; }
+#intro-box img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#intro-box img[hidden] { display: none; }
+#intro-flash { position: absolute; inset: 0; background: #000; opacity: 1; }

@@ -1,0 +1,75 @@
+{
+  "name": "open-code-football",
+  "productName": "Open Code Football",
+  "version": "1.0.0",
+  "description": "Retro pixel-art american football game for macOS and Windows",
+  "main": "build/electron/main.mjs",
+  "author": "Danilo Barros",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "clean": "node -e \"for (const d of ['build','src/js']) require('fs').rmSync(d, { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.scripts.json",
+    "start": "npm run build && electron .",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win zip --x64",
+    "dist:win-installer": "npm run build && electron-builder --win nsis portable --x64",
+    "dist": "npm run build && electron-builder --mac && electron-builder --win zip --x64",
+    "web": "npm run build && node scripts/serve.mts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "7.0.2"
+  },
+  "build": {
+    "appId": "dev.opencode.football",
+    "productName": "Open Code Football",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "build/electron/**/*.mjs",
+      "src/index.html",
+      "src/style.css",
+      "src/assets/**/*",
+      "src/js/**/*.js",
+      "!**/*.map"
+    ],
+    "mac": {
+      "category": "public.app-category.sports-games",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": "-"
+    },
+    "win": {
+      "target": [
+        "zip"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    }
+  },
+  "allowScripts": {
+    "electron@45.7.0": true
+  }
+}
