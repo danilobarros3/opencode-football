@@ -34,17 +34,18 @@ should look like this GIF"), let OpenCode change the code, then run `npm start` 
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/danilobarros3/opencode-football?quickstart=1)
 
-Click the button (a free GitHub account is enough) to get your own copy of the project in a browser editor, with
-**OpenCode already installed** and the web version of the game running. Nothing you change affects this repository
-or anyone else.
+Click the button (a free GitHub account is enough) to get your own copy of the project in the cloud, with the
+**OpenCode web interface** ready to use and the web version of the game running. Nothing you change affects this
+repository or anyone else, and it runs on GitHub's machines, not on yours.
 
-1. Wait for the setup to finish. The game opens in a new browser tab (port 8080). If it doesn't, open the
-   **Ports** tab and click the globe icon next to port 8080.
-2. Change something, for example the team colors in `src/ts/sprites.ts` (`main`, `helmet`, `pants`...).
-3. Save the file and reload the game tab. The TypeScript is recompiled automatically.
+1. Wait for the setup to finish (2–3 minutes the first time). OpenCode opens in a new browser tab (port 4096).
+   If it doesn't, open the **Ports** tab and click the globe icon next to port 4096.
+2. On the OpenCode screen, click **Use password** and paste the password shown in the terminal.
+3. Open the **Open Code Football** session and ask for what you want with one of OpenCode's free models, for
+   example *"make the RIVALS team green and black"* or *"run the game"*.
+4. The game is on port 8080 and rebuilds on every change: reload its tab to see the result.
 
-To change the game with AI, type `opencode` in the terminal, connect a model with `/connect`, and ask for what you
-want, for example *"make the RIVALS team green and black"*.
+You can also edit the files by hand in the editor; the game rebuilds the same way.
 
 ## Credits
 

@@ -9,36 +9,57 @@
   <link rel="stylesheet" href="playground.css">
 </head>
 <body class="console-open">
-  <header>
-    <h1>Open Code Football <span>Playground</span></h1>
-    <p class="tagline">Edit the game's real TypeScript code, then type <b>run</b>. Built with <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>.</p>
-    <button id="console-toggle" type="button" class="active" aria-controls="console">▣ Console</button>
-  </header>
-  <main>
-    <nav aria-label="Source files">
-      <h2>Files</h2>
-      <ul id="files"></ul>
-      <p class="hint">Try <b>sprites.ts</b> (team colors and names) or <b>game/rules.ts</b> (speeds, difficulty, quarter length).</p>
-    </nav>
-    <section class="editor">
-      <div class="tab"><span id="file-name"></span></div>
-      <div class="code-wrap">
-        <pre id="gutter" aria-hidden="true"></pre>
-        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Source code"></textarea>
-      </div>
-    </section>
-    <aside id="console" aria-label="Console">
-      <div class="console-head">
-        <span>Console</span>
-        <button id="console-close" type="button" title="Close the console">✕</button>
-      </div>
-      <div id="log" aria-live="polite"></div>
-      <form id="prompt">
-        <span class="caret">›</span>
-        <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type run and press Enter" aria-label="Command">
-      </form>
-    </aside>
-  </main>
+  <div class="window">
+    <!-- top bar -->
+    <header class="topbar">
+      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="crumb"><span class="badge">O</span>opencode-football <span class="sep">/</span> <b>Playground</b></div>
+      <div class="spacer"></div>
+      <a class="built" href="https://opencode.ai" target="_blank" rel="noopener noreferrer">Built with OpenCode</a>
+      <button id="console-toggle" type="button" class="icon-btn active" title="Show / hide the panel" aria-controls="console">◧</button>
+    </header>
+
+    <main>
+      <!-- files + code -->
+      <section class="workspace">
+        <div class="tabs"><div class="tab active"><span class="ts">TS</span><span id="file-name"></span></div></div>
+        <div class="split">
+          <nav class="tree" aria-label="Source files">
+            <div class="tree-head">src/ts</div>
+            <ul id="files" role="tree"></ul>
+          </nav>
+          <div class="editor">
+            <div class="path" id="file-path"></div>
+            <div class="code-wrap">
+              <pre id="gutter" aria-hidden="true"></pre>
+              <div class="code-area">
+                <pre id="hl" aria-hidden="true"></pre>
+                <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Source code"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- session panel: type run -->
+      <aside id="console" aria-label="Session">
+        <div class="panel-head">
+          <span>Session</span>
+          <button id="console-close" type="button" class="icon-btn" title="Close the panel">✕</button>
+        </div>
+        <div id="log" aria-live="polite"></div>
+        <form id="prompt">
+          <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type run to play, or help…" aria-label="Command">
+          <div class="prompt-foot">
+            <span class="chip">Playground</span>
+            <span class="chip muted">runs in your browser</span>
+            <button type="submit" class="send" title="Send">↑</button>
+          </div>
+        </form>
+      </aside>
+    </main>
+  </div>
+
   <!-- the game: opens over the whole screen on run, closes back to the code -->
   <div id="stage" hidden>
     <div class="stage-bar">

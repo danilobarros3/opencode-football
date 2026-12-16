@@ -2,6 +2,7 @@
 // Typing `run` in the console compiles the code in the browser (TypeScript's transpileModule, loaded
 // from generated/typescript.js) and plays it fullscreen; Exit / Esc comes back to the code.
 // Edits are kept in localStorage; nothing is sent anywhere.
+import { highlight } from './highlight.js';
 import { parseToEditor, type CompiledFiles, type ToRunner } from './protocol.js';
 
 // ---- the slice of the TypeScript compiler API we use (global `ts` from generated/typescript.js)
@@ -35,6 +36,8 @@ const fileList = el('files', HTMLUListElement);
 const code = el('code', HTMLTextAreaElement);
 const gutter = el('gutter', HTMLPreElement);
 const fileName = el('file-name', HTMLSpanElement);
+const filePath = el('file-path', HTMLDivElement);
+const hl = el('hl', HTMLPreElement);
 const frame = el('game', HTMLIFrameElement);
 const consolePanel = el('console', HTMLElement);
 const consoleToggle = el('console-toggle', HTMLButtonElement);
@@ -53,13 +56,13 @@ let pending: ToRunner | null = null;
 const edited = (f: string): string | null => localStorage.getItem(STORE + f);
 const sourceOf = (f: string): string => edited(f) ?? original[f] ?? '';
 
-type LineKind = 'ok' | 'error' | 'info' | 'cmd';
+type LineKind = 'ok' | 'error' | 'info' | 'cmd' | 'mono';
 
 /** Print a line in the console (and, for errors while playing, on the game bar too). */
 function setStatus(text: string, kind: LineKind): void {
   const line = document.createElement('div');
   line.className = `line ${kind}`;
-  line.textContent = kind === 'cmd' ? `› ${text}` : text;
+  line.textContent = text;
   log.append(line);
   log.scrollTop = log.scrollHeight;
   stageStatus.textContent = kind === 'error' ? text : '';
@@ -91,28 +94,94 @@ function closeStage(): void {
   else cmd.focus();
 }
 
+interface Folder { readonly dirs: Map<string, Folder>; readonly files: string[] }
+
+function buildTree(paths: readonly string[]): Folder {
+  const root: Folder = { dirs: new Map(), files: [] };
+  for (const p of paths) {
+    const parts = p.split('/');
+    let node = root;
+    for (const dir of parts.slice(0, -1)) {
+      let next = node.dirs.get(dir);
+      if (!next) { next = { dirs: new Map(), files: [] }; node.dirs.set(dir, next); }
+      node = next;
+    }
+    node.files.push(p);
+  }
+  return root;
+}
+
+const collapsed = new Set<string>();
+
 function renderFiles(): void {
-  fileList.replaceChildren(...Object.keys(original).map((f) => {
+  const row = (label: string, ico: string, cls: string, onClick: () => void): HTMLLIElement => {
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.textContent = f;
-    btn.className = [f === current ? 'active' : '', edited(f) !== null ? 'modified' : ''].join(' ').trim();
-    btn.addEventListener('click', () => open(f));
+    btn.className = `row ${cls}`.trim();
+    const i = document.createElement('span');
+    i.className = 'ico';
+    i.textContent = ico;
+    btn.append(i, label);
+    btn.addEventListener('click', onClick);
     li.append(btn);
     return li;
-  }));
+  };
+  const renderFolder = (node: Folder, prefix: string): HTMLLIElement[] => {
+    const items: HTMLLIElement[] = [];
+    for (const [name, sub] of [...node.dirs].sort(([a], [b]) => a.localeCompare(b))) {
+      const key = prefix + name;
+      const open = !collapsed.has(key);
+      const li = row(name, open ? '▾' : '▸', 'dir', () => {
+        if (open) collapsed.add(key); else collapsed.delete(key);
+        renderFiles();
+      });
+      if (open) {
+        const ul = document.createElement('ul');
+        ul.append(...renderFolder(sub, `${key}/`));
+        li.append(ul);
+      }
+      items.push(li);
+    }
+    for (const f of [...node.files].sort()) {
+      const cls = ['file', f === current ? 'active' : '', edited(f) !== null ? 'modified' : ''].join(' ');
+      const li = row(f.split('/').pop() ?? f, 'TS', cls, () => open(f));
+      li.querySelector('.row')?.classList.add('file');
+      items.push(li);
+    }
+    return items;
+  };
+  fileList.replaceChildren(...renderFolder(buildTree(Object.keys(original)), ''));
 }
 
+let paintQueued = false;
 function renderGutter(): void {
   const lines = code.value.split('\n').length;
   gutter.textContent = Array.from({ length: lines }, (_, i) => String(i + 1)).join('\n');
+  if (!paintQueued) { // re-highlight at most once per frame while typing
+    paintQueued = true;
+    requestAnimationFrame(() => {
+      paintQueued = false;
+      hl.replaceChildren(highlight(code.value));
+      syncScroll();
+    });
+  }
+  syncScroll();
+}
+
+function syncScroll(): void {
   gutter.scrollTop = code.scrollTop;
+  hl.scrollTop = code.scrollTop;
+  hl.scrollLeft = code.scrollLeft;
 }
 
 function open(f: string): void {
   current = f;
-  fileName.textContent = f;
+  fileName.textContent = f.split('/').pop() ?? f;
+  const dir = f.includes('/') ? `src/ts/${f.slice(0, f.lastIndexOf('/') + 1)}` : 'src/ts/';
+  const b = document.createElement('b');
+  b.textContent = f.split('/').pop() ?? f;
+  filePath.replaceChildren(dir, b);
   code.value = sourceOf(f);
   code.scrollTop = 0;
   renderGutter();
@@ -179,7 +248,7 @@ window.addEventListener('message', (e) => {
 });
 
 code.addEventListener('input', () => { renderGutter(); save(); });
-code.addEventListener('scroll', () => { gutter.scrollTop = code.scrollTop; });
+code.addEventListener('scroll', syncScroll);
 code.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); return; }
   if (e.key === 'Tab') { // indent with two spaces instead of leaving the editor
@@ -211,13 +280,13 @@ function execute(input: string): void {
       run();
       return;
     case 'help': case '?':
-      for (const h of HELP) setStatus(h, 'info');
+      setStatus(HELP.join('\n'), 'mono');
       return;
     case 'clear': case 'cls':
       log.replaceChildren();
       return;
     case 'files': case 'ls':
-      for (const f of Object.keys(original)) setStatus(`${edited(f) !== null ? '*' : ' '} ${f}`, 'info');
+      setStatus(Object.keys(original).map((f) => `${edited(f) !== null ? '*' : ' '} ${f}`).join('\n'), 'mono');
       return;
     case 'open': case 'edit': {
       const f = Object.keys(original).find((k) => k === arg || k === `${arg}.ts` || k.endsWith(`/${arg}`) || k.endsWith(`/${arg}.ts`));
@@ -272,6 +341,7 @@ async function init(): Promise<void> {
   for (const [k, v] of Object.entries(data)) if (typeof v === 'string') files[k] = v;
   original = files;
   open(DEFAULT_FILE in files ? DEFAULT_FILE : Object.keys(files)[0] ?? ENTRY);
+  log.replaceChildren();
   setStatus('Welcome! Edit the code on the left, then type run and press Enter to play fullscreen.', 'ok');
   setStatus('Exit (or Esc) brings you back here. Type help for more commands.', 'info');
   cmd.focus();
