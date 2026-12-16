@@ -78,6 +78,8 @@ main > * { min-width: 0; min-height: 0; }
 .line.info { color: var(--muted); }
 .line.error { color: var(--red); }
 .line.mono { font: 12px/1.5 var(--mono); color: var(--muted); }
+.line.reply { color: var(--text); line-height: 1.55; }
+.line.edit { font: 12px/1.5 var(--mono); color: var(--muted); border-left: 2px solid var(--line); padding-left: 8px; }
 #prompt { margin: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 10px 12px 8px; }
 #cmd { width: 100%; font: 14px inherit; font-family: inherit; color: var(--text); background: transparent; border: 0; outline: none; padding: 4px 0 10px; }
 #cmd::placeholder { color: var(--faint); }

@@ -3,6 +3,7 @@
 //
 //   ground point at depth d (yards in front of the camera):  screen y = HZ + K / d
 //                                                             screen x = W/2 + F * (x - cam.x) / d
+import { FIELD } from '../field.js';
 import { drawText, makeBandedText, textWidth } from '../font.js';
 import { CX, FW } from '../game/rules.js';
 import { getBigPlayer, type Facing, type Kit, type Pose } from '../players.js';
@@ -120,22 +121,22 @@ export function drawField(g: CanvasRenderingContext2D, nearTeam: Team, farTeam: 
     const standL = X(-9), standR = X(FW + 9);
     if (standL > 0) g.drawImage(A.crowd, par, (r * 2) % 256, Math.ceil(standL), 1, 0, r, Math.ceil(standL), 1);
     if (standR < W) g.drawImage(A.crowd, par + 100, (r * 2 + 40) % 256, Math.ceil(W - standR), 1, Math.floor(standR), r, Math.ceil(W - standR), 1);
-    g.fillStyle = '#23602a'; // sideline area
+    g.fillStyle = FIELD.sideline; // sideline area
     g.fillRect(Math.floor(Math.max(0, standL)), r, Math.ceil(Math.min(W, standR) - Math.max(0, standL)), 1);
     const ww = Math.max(1, 0.7 * s); // side walls (ad boards)
     g.fillStyle = Math.floor(wy / 10) & 1 ? '#9a1a1a' : '#1a2e80';
     g.fillRect(Math.floor(standL - ww), r, Math.ceil(ww), 1);
     g.fillRect(Math.floor(standR), r, Math.ceil(ww), 1);
     let col: string;
-    if (wy < 0 || wy > 120) col = '#23602a';
+    if (wy < 0 || wy > 120) col = FIELD.sideline;
     else if (wy < 10) col = farTeam.endzone;
     else if (wy > 110) col = nearTeam.endzone;
-    else col = Math.floor((wy - 10) / 5) % 2 ? '#2f7d32' : '#378c39';
+    else col = Math.floor((wy - 10) / 5) % 2 ? FIELD.stripeA : FIELD.stripeB;
     g.fillStyle = col;
     g.fillRect(Math.floor(xl), r, Math.ceil(xr - xl), 1);
     if (wy >= 0 && wy <= 120) { // sidelines
       const lw = Math.max(1, 0.45 * s);
-      g.fillStyle = '#f4f4ee';
+      g.fillStyle = FIELD.lines;
       g.fillRect(Math.floor(xl - lw), r, Math.ceil(lw), 1);
       g.fillRect(Math.floor(xr), r, Math.ceil(lw), 1);
     }
@@ -146,7 +147,7 @@ export function drawField(g: CanvasRenderingContext2D, nearTeam: Team, farTeam: 
     const p = project(0, y);
     if (!p || p.y < farRow || p.y > H + 2) continue;
     const xr = W / 2 + (FW - cam.x) * p.s;
-    g.fillStyle = '#f4f4ee';
+    g.fillStyle = FIELD.lines;
     if (y % 5 === 0 && y >= 10 && y <= 110) {
       const th = y === 10 || y === 110 || p.d < 18 ? 2 : 1;
       g.fillRect(Math.floor(p.x), Math.round(p.y), Math.ceil(xr - p.x), th);

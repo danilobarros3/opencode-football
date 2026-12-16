@@ -1,7 +1,9 @@
 // Playground: the game's TypeScript files in an editor on the left and a console on the right.
 // Typing `run` in the console compiles the code in the browser (TypeScript's transpileModule, loaded
 // from generated/typescript.js) and plays it fullscreen; Exit / Esc comes back to the code.
-// Edits are kept in localStorage; nothing is sent anywhere.
+// Anything else typed there goes to the assistant (assistant.ts), which edits the code from plain requests in
+// English, Portuguese or Spanish. Edits are kept in localStorage; nothing is sent anywhere.
+import { ask, helpText, type Lang, type Reply } from './assistant.js';
 import { highlight } from './highlight.js';
 import { parseToEditor, type CompiledFiles, type ToRunner } from './protocol.js';
 
@@ -56,7 +58,7 @@ let pending: ToRunner | null = null;
 const edited = (f: string): string | null => localStorage.getItem(STORE + f);
 const sourceOf = (f: string): string => edited(f) ?? original[f] ?? '';
 
-type LineKind = 'ok' | 'error' | 'info' | 'cmd' | 'mono';
+type LineKind = 'ok' | 'error' | 'info' | 'cmd' | 'mono' | 'reply' | 'edit';
 
 /** Print a line in the console (and, for errors while playing, on the game bar too). */
 function setStatus(text: string, kind: LineKind): void {
@@ -260,6 +262,37 @@ code.addEventListener('keydown', (e) => {
     save();
   }
 });
+// ---- the assistant
+const browserLang = navigator.language.slice(0, 2);
+let lang: Lang = browserLang === 'pt' || browserLang === 'es' ? browserLang : 'en';
+
+/** scroll the editor so that a 1-based line is in view, and select it */
+function revealLine(line: number): void {
+  const lh = parseFloat(getComputedStyle(code).lineHeight) || 20;
+  code.scrollTop = Math.max(0, (line - 4) * lh);
+  const lines = code.value.split('\n');
+  const start = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+  code.setSelectionRange(start, start + (lines[line - 1]?.length ?? 0));
+  syncScroll();
+}
+
+function applyReply(r: Reply): void {
+  lang = r.lang;
+  if (r.reset) {
+    for (const f of Object.keys(original)) localStorage.removeItem(STORE + f);
+    open(current);
+  }
+  for (const e of r.edits) {
+    if (e.source === original[e.file]) localStorage.removeItem(STORE + e.file);
+    else localStorage.setItem(STORE + e.file, e.source);
+    setStatus(`✎ Edit src/ts/${e.file}`, 'edit');
+  }
+  const last = r.edits[r.edits.length - 1];
+  if (last) { open(last.file); revealLine(last.line); }
+  if (r.text) setStatus(r.text, 'reply');
+  if (r.run) run();
+}
+
 // ---- console commands
 const HELP = [
   'run            compile your code and play it fullscreen (also Ctrl/⌘+Enter in the editor)',
@@ -277,11 +310,16 @@ function execute(input: string): void {
   setStatus(line, 'cmd');
   const [name = '', ...rest] = line.split(/\s+/);
   const arg = rest.join(' ');
+  // a command is a single word (or open <file> / reset all); everything else is a request for the assistant
+  const lower = name.toLowerCase();
+  const isCommand = rest.length === 0 || ((lower === 'open' || lower === 'edit') && rest.length === 1) || (lower === 'reset' && arg.toLowerCase() === 'all');
+  if (!isCommand) { applyReply(ask(line, sourceOf, lang)); return; }
   switch (name.toLowerCase()) {
     case 'run': case 'play': case 'start':
       run();
       return;
     case 'help': case '?':
+      setStatus(helpText(lang), 'reply');
       setStatus(HELP.join('\n'), 'mono');
       return;
     case 'clear': case 'cls':
@@ -307,9 +345,16 @@ function execute(input: string): void {
       }
       return;
     default:
-      setStatus(`Unknown command "${name}". Type run to play, or help for the list.`, 'error');
+      break;
   }
+  applyReply(ask(line, sourceOf, lang));
 }
+
+const WELCOME: Readonly<Record<Lang, string>> = {
+  en: 'Hi! Ask me to change the game: "rename my team to Tigers", "make the field purple", "black helmet". Type run to play.',
+  pt: 'Oi! Peça pra eu mudar o jogo: "troque o nome do meu time para Tigres", "deixa o campo roxo", "capacete preto". Digite run pra jogar.',
+  es: '¡Hola! Pídeme cambios en el juego: "cambia el nombre de mi equipo a Tigres", "pon la cancha morada", "casco negro". Escribe run para jugar.',
+};
 
 const history: string[] = [];
 let historyAt = 0;
@@ -344,8 +389,8 @@ async function init(): Promise<void> {
   original = files;
   open(DEFAULT_FILE in files ? DEFAULT_FILE : Object.keys(files)[0] ?? ENTRY);
   log.replaceChildren();
-  setStatus('Welcome! Edit the code on the left, then type run and press Enter to play fullscreen.', 'ok');
-  setStatus('Exit (or Esc) brings you back here. Type help for more commands.', 'info');
+  setStatus(WELCOME[lang], 'reply');
+  setStatus('Exit (or Esc) brings you back from the game. Type help for more.', 'info');
   cmd.focus();
 }
 
