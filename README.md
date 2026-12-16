@@ -22,6 +22,22 @@ This project is a showcase of what you can build with [OpenCode](https://opencod
 The workflow was simple: describe what you want ("make it easier to score", "add a crowd sound", "the intro
 should look like this GIF"), let OpenCode change the code, then run `npm start` and give feedback.
 
+## Edit it in your browser
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/danilobarros3/opencode-football?quickstart=1)
+
+Click the button (a free GitHub account is enough) to get your own copy of the project in a browser editor, with
+**OpenCode already installed** and the web version of the game running. Nothing you change affects this repository
+or anyone else.
+
+1. Wait for the setup to finish. The game opens in a new browser tab (port 8080). If it doesn't, open the
+   **Ports** tab and click the globe icon next to port 8080.
+2. Change something, for example the team colors in `src/ts/sprites.ts` (`main`, `helmet`, `pants`...).
+3. Save the file and reload the game tab. The TypeScript is recompiled automatically.
+
+To change the game with AI, type `opencode` in the terminal, connect a model with `/connect`, and ask for what you
+want, for example *"make the RIVALS team green and black"*.
+
 ## Credits
 
 - **Original idea:** Fabio Barros came up with the concept of a retro, 16-bit style American football game.

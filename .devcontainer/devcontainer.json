@@ -1,0 +1,21 @@
+{
+  // GitHub Codespaces / Dev Containers: a browser editor with the code, OpenCode installed and the
+  // web version of the game running with live rebuilds.
+  "name": "Open Code Football",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "containerEnv": {
+    // the browser version does not need the Electron binary (~100 MB)
+    "ELECTRON_SKIP_BINARY_DOWNLOAD": "1"
+  },
+  "postCreateCommand": "npm ci && npm install -g @opencode/cli",
+  "postAttachCommand": "npm run web:watch",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Open Code Football", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["src/ts/sprites.ts", "README.md"]
+    }
+  }
+}

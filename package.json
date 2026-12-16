@@ -16,7 +16,8 @@
     "dist:win": "npm run build && electron-builder --win zip --x64",
     "dist:win-installer": "npm run build && electron-builder --win nsis portable --x64",
     "dist": "npm run build && electron-builder --mac && electron-builder --win zip --x64",
-    "web": "npm run build && node scripts/serve.mts"
+    "web": "npm run build && node scripts/serve.mts",
+    "web:watch": "npm run build && (tsc -p tsconfig.renderer.json --watch --preserveWatchOutput & node scripts/serve.mts)"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
