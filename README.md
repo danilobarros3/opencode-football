@@ -26,26 +26,10 @@ should look like this GIF"), let OpenCode change the code, then run `npm start` 
 
 - **Play:** https://danilobarros3.github.io/opencode-football/
 - **Playground:** https://danilobarros3.github.io/opencode-football/playground/ — the game's real TypeScript
-  code in an editor next to the running game. Change anything (team colors in `sprites.ts`, speeds and difficulty in
-  `game/rules.ts`...), press **Run** and see it instantly. Everything compiles and runs in your browser: no account,
-  no server, and your edits stay on your machine.
-
-## Edit it with OpenCode in your browser
-
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/danilobarros3/opencode-football?quickstart=1)
-
-Click the button (a free GitHub account is enough) to get your own copy of the project in the cloud, with the
-**OpenCode web interface** ready to use and the web version of the game running. Nothing you change affects this
-repository or anyone else, and it runs on GitHub's machines, not on yours.
-
-1. Wait for the setup to finish (2–3 minutes the first time). OpenCode opens in a new browser tab (port 4096).
-   If it doesn't, open the **Ports** tab and click the globe icon next to port 4096.
-2. On the OpenCode screen, click **Use password** and paste the password shown in the terminal.
-3. Open the **Open Code Football** session and ask for what you want with one of OpenCode's free models, for
-   example *"make the RIVALS team green and black"* or *"run the game"*.
-4. The game is on port 8080 and rebuilds on every change: reload its tab to see the result.
-
-You can also edit the files by hand in the editor; the game rebuilds the same way.
+  code on the left and a **Session** panel on the right. Ask for a change in English, Portuguese or Spanish
+  (*"rename my team to Tigers"*, *"deixa o campo roxo"*, *"pon el casco dorado"*) and the code is edited for you, or
+  edit any file by hand (team colors in `sprites.ts`, speeds and difficulty in `game/rules.ts`...). Type **run** to
+  play it fullscreen. Everything runs in your browser: no account, no server, and your edits stay on your machine.
 
 ## Credits
 
