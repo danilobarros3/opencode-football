@@ -249,6 +249,8 @@ window.addEventListener('message', (e) => {
 
 code.addEventListener('input', () => { renderGutter(); save(); });
 code.addEventListener('scroll', syncScroll);
+// the line numbers sit next to the code: scrolling over them scrolls the code
+gutter.addEventListener('wheel', (e) => { code.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false });
 code.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(); return; }
   if (e.key === 'Tab') { // indent with two spaces instead of leaving the editor
