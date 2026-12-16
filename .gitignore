@@ -4,3 +4,4 @@ build/
 # compiled from src/ts by `npm run build`
 src/js/
 .DS_Store
+src/playground/generated/

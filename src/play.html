@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Open Code Football · Playground game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- title artwork, shown only on the title screen, behind the transparent game canvas -->
+  <div id="title-art" hidden>
+    <div id="title-box"><img src="assets/title.jpg" alt=""><canvas id="title-press" width="288" height="216"></canvas></div>
+  </div>
+  <!-- intro animation frames (full resolution, shown by the intro scene one at a time) -->
+  <div id="intro-art" hidden>
+    <div id="intro-box"><img src="assets/intro/f01.png" alt="" hidden><img src="assets/intro/f02.png" alt="" hidden><img src="assets/intro/f03.png" alt="" hidden><img src="assets/intro/f04.png" alt="" hidden><img src="assets/intro/f05.png" alt="" hidden><img src="assets/intro/f06.png" alt="" hidden><img src="assets/intro/f07.png" alt="" hidden><img src="assets/intro/f08.png" alt="" hidden><img src="assets/intro/f09.png" alt="" hidden></div>
+    <div id="intro-flash"></div>
+  </div>
+  <canvas id="game"></canvas>
+  <!-- playground: the editor sends the compiled game, see src/ts/playground/runner.ts -->
+  <script type="module" src="js/playground/runner.js"></script>
+</body>
+</html>

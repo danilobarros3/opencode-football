@@ -8,8 +8,8 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "clean": "node -e \"for (const d of ['build','src/js']) require('fs').rmSync(d, { recursive: true, force: true })\"",
-    "build": "npm run clean && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json",
+    "clean": "node -e \"for (const d of ['build','src/js','src/playground/generated']) require('fs').rmSync(d, { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.main.json && tsc -p tsconfig.renderer.json && node scripts/build-playground.mts",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit && tsc -p tsconfig.scripts.json",
     "start": "npm run build && electron .",
     "dist:mac": "npm run build && electron-builder --mac",
@@ -23,6 +23,7 @@
     "@types/node": "24.19.5",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "ts-browser": "npm:typescript@5.9.3",
     "typescript": "7.0.2"
   },
   "build": {

@@ -22,7 +22,15 @@ This project is a showcase of what you can build with [OpenCode](https://opencod
 The workflow was simple: describe what you want ("make it easier to score", "add a crowd sound", "the intro
 should look like this GIF"), let OpenCode change the code, then run `npm start` and give feedback.
 
-## Edit it in your browser
+## Play and edit online
+
+- **Play:** https://danilobarros3.github.io/opencode-football/
+- **Playground:** https://danilobarros3.github.io/opencode-football/playground/ — the game's real TypeScript
+  code in an editor next to the running game. Change anything (team colors in `sprites.ts`, speeds and difficulty in
+  `game/rules.ts`...), press **Run** and see it instantly. Everything compiles and runs in your browser: no account,
+  no server, and your edits stay on your machine.
+
+## Edit it with OpenCode in your browser
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/danilobarros3/opencode-football?quickstart=1)
 

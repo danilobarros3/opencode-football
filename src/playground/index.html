@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Open Code Football · Playground</title>
+  <link rel="stylesheet" href="playground.css">
+</head>
+<body>
+  <header>
+    <h1>Open Code Football <span>Playground</span></h1>
+    <p class="tagline">Edit the game's real TypeScript code and run it right here. Built with <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>.</p>
+    <div class="actions">
+      <button id="run" type="button" class="primary">▶ Run <kbd>Ctrl/⌘+Enter</kbd></button>
+      <button id="reset-file" type="button">Reset file</button>
+      <button id="reset-all" type="button">Reset all</button>
+    </div>
+  </header>
+  <main>
+    <nav aria-label="Source files">
+      <h2>Files</h2>
+      <ul id="files"></ul>
+      <p class="hint">Try <b>sprites.ts</b> (team colors and names) or <b>game/rules.ts</b> (speeds, difficulty, quarter length).</p>
+    </nav>
+    <section class="editor">
+      <div class="tab"><span id="file-name"></span></div>
+      <div class="code-wrap">
+        <pre id="gutter" aria-hidden="true"></pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Source code"></textarea>
+      </div>
+    </section>
+    <section class="preview">
+      <iframe id="game" title="Open Code Football" allow="fullscreen; gamepad; autoplay"></iframe>
+      <div id="status" class="status info" role="status"></div>
+    </section>
+  </main>
+  <script src="generated/typescript.js"></script>
+  <script type="module" src="../js/playground/editor.js"></script>
+</body>
+</html>

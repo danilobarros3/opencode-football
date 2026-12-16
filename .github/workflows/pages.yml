@@ -1,0 +1,55 @@
+# Publishes the web version of the game and the Playground to GitHub Pages on every push to main.
+#   https://<user>.github.io/opencode-football/             the game
+#   https://<user>.github.io/opencode-football/playground/  edit the code and run it in the browser
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1' # the web build does not need Electron
+      - name: Build
+        run: npm run build
+      - name: Assemble the site (no TypeScript sources or source maps)
+        run: |
+          mkdir _site
+          cp -R src/. _site/
+          rm -rf _site/ts
+          find _site -name '*.map' -delete
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

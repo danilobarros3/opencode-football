@@ -14,10 +14,18 @@ const MIME: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.json': 'application/json; charset=utf-8',
 };
 
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'none'; " +
-  "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const BASE_CSP = "default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
+/** Strict everywhere; the playground editor may fetch its sources and frame the game page, and the
+ *  playground game page (play.html) may run the blob: modules the editor compiled. */
+function cspFor(file: string): string {
+  const rel = path.relative(ROOT, file).split(path.sep).join('/');
+  if (rel.startsWith('playground/')) return `${BASE_CSP}; script-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'none'`;
+  if (rel === 'play.html') return `${BASE_CSP}; script-src 'self' blob:; connect-src 'none'; frame-ancestors 'self'`;
+  return `${BASE_CSP}; script-src 'self'; connect-src 'none'; frame-ancestors 'none'`;
+}
 
 /** Map a request path to a file inside ROOT, or null (path traversal, unknown file type, bad encoding). */
 function resolvePath(urlPath: string): string | null {
@@ -39,7 +47,7 @@ createServer((req, res) => {
     (body) => {
       res.writeHead(200, {
         'Content-Type': MIME[path.extname(file).toLowerCase()] ?? 'application/octet-stream',
-        'Content-Security-Policy': CSP,
+        'Content-Security-Policy': cspFor(file),
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'Cache-Control': 'no-store',
