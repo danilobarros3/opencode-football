@@ -30,12 +30,18 @@
         <pre id="gutter" aria-hidden="true"></pre>
         <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Source code"></textarea>
       </div>
-    </section>
-    <section class="preview">
-      <iframe id="game" title="Open Code Football" allow="fullscreen; gamepad; autoplay"></iframe>
       <div id="status" class="status info" role="status"></div>
     </section>
   </main>
+  <!-- the game: opens over the whole screen on Run, closes back to the code -->
+  <div id="stage" hidden>
+    <div class="stage-bar">
+      <span class="stage-title">Open Code Football</span>
+      <span id="stage-status"></span>
+      <button id="close" type="button">✕ Back to code <kbd>Esc</kbd></button>
+    </div>
+    <iframe id="game" title="Open Code Football" allow="fullscreen; gamepad; autoplay"></iframe>
+  </div>
   <script src="generated/typescript.js"></script>
   <script type="module" src="../js/playground/editor.js"></script>
 </body>

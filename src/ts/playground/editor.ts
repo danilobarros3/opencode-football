@@ -39,6 +39,9 @@ const frame = el('game', HTMLIFrameElement);
 const runBtn = el('run', HTMLButtonElement);
 const resetBtn = el('reset-file', HTMLButtonElement);
 const resetAllBtn = el('reset-all', HTMLButtonElement);
+const stage = el('stage', HTMLDivElement);
+const stageStatus = el('stage-status', HTMLSpanElement);
+const closeBtn = el('close', HTMLButtonElement);
 
 let original: Record<string, string> = {};
 let current = DEFAULT_FILE;
@@ -50,6 +53,24 @@ const sourceOf = (f: string): string => edited(f) ?? original[f] ?? '';
 function setStatus(text: string, kind: 'ok' | 'error' | 'info'): void {
   status.textContent = text;
   status.className = `status ${kind}`;
+  stageStatus.textContent = kind === 'ok' ? '' : text;
+  stageStatus.className = kind === 'error' ? 'error' : '';
+}
+
+// ---- the game stage: covers the page (and goes fullscreen) while the game runs
+function openStage(): void {
+  stage.hidden = false;
+  // the Run click / keypress is a user gesture, so fullscreen is allowed here
+  if (!document.fullscreenElement) void stage.requestFullscreen().catch(() => undefined);
+}
+
+function closeStage(): void {
+  if (stage.hidden) return;
+  stage.hidden = true;
+  frame.src = 'about:blank'; // stops the game and its sound
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  setStatus('Game closed. Edit the code and press Run (Ctrl/⌘+Enter) to play again.', 'info');
+  code.focus();
 }
 
 function renderFiles(): void {
@@ -118,7 +139,8 @@ function run(): void {
   if (!ts) { setStatus('The TypeScript compiler did not load.', 'error'); return; }
   const files = compile(ts);
   if (!files) return;
-  setStatus('Running…', 'info');
+  setStatus('Starting the game…', 'info');
+  openStage();
   pending = { type: 'run', files, entry: ENTRY };
   frame.src = `../play.html?t=${Date.now()}`; // a fresh page for every run
   frame.focus();
@@ -132,7 +154,7 @@ window.addEventListener('message', (e) => {
     frame.contentWindow?.postMessage(pending, location.origin);
     pending = null;
   } else if (msg.type === 'started') {
-    setStatus('Running. Click the game and play; edit the code and press Run (Ctrl/⌘+Enter) to see changes.', 'ok');
+    setStatus('Running.', 'ok');
   } else if (msg.type === 'error') {
     setStatus(`Game error: ${msg.message}`, 'error');
   }
@@ -150,16 +172,20 @@ code.addEventListener('keydown', (e) => {
   }
 });
 runBtn.addEventListener('click', run);
+closeBtn.addEventListener('click', closeStage);
+// Esc leaves the browser's fullscreen (the browser handles that key itself); follow it back to the code
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeStage(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStage(); });
 resetBtn.addEventListener('click', () => {
   localStorage.removeItem(STORE + current);
   open(current);
-  run();
+  setStatus(`${current} reset to the original.`, 'info');
 });
 resetAllBtn.addEventListener('click', () => {
   if (!confirm('Discard all your changes?')) return;
   for (const f of Object.keys(original)) localStorage.removeItem(STORE + f);
   open(current);
-  run();
+  setStatus('All files reset to the original.', 'info');
 });
 
 async function init(): Promise<void> {
@@ -172,7 +198,7 @@ async function init(): Promise<void> {
   for (const [k, v] of Object.entries(data)) if (typeof v === 'string') files[k] = v;
   original = files;
   open(DEFAULT_FILE in files ? DEFAULT_FILE : Object.keys(files)[0] ?? ENTRY);
-  run();
+  setStatus('Edit the code, then press Run (Ctrl/⌘+Enter) to play it fullscreen. Esc brings you back here.', 'info');
 }
 
 init().catch((e: unknown) => setStatus(`Could not start the playground: ${String(e)}`, 'error'));

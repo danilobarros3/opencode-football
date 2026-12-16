@@ -17,7 +17,7 @@ button:hover { border-color: var(--muted); }
 button.primary { background: var(--red); border-color: #e8443a; font-weight: 600; }
 kbd { font: 11px var(--mono); opacity: .75; margin-left: 4px; }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(320px, 1fr) minmax(360px, 1.15fr); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr; }
 nav { border-right: 1px solid var(--line); overflow: auto; padding: 10px 0; }
 nav h2 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin: 0 14px 6px; }
 nav ul { list-style: none; margin: 0; padding: 0; }
@@ -34,7 +34,12 @@ nav li button.modified::after { content: " ●"; color: var(--gold); }
 #gutter { color: #4a5490; text-align: right; user-select: none; overflow: hidden; min-width: 48px; border-right: 1px solid var(--line); }
 #code { flex: 1; resize: none; border: 0; outline: none; color: var(--text); background: transparent; white-space: pre; overflow: auto; }
 
-.preview { display: flex; flex-direction: column; min-width: 0; background: #000; }
+#stage { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; background: #000; }
+#stage[hidden] { display: none; }
+.stage-bar { display: flex; align-items: center; gap: 12px; padding: 6px 10px; background: #0e1438; border-bottom: 1px solid var(--line); }
+.stage-title { color: var(--gold); font-weight: 600; }
+#stage-status { flex: 1; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stage-status.error { color: #ff7a7a; }
 #game { flex: 1; width: 100%; border: 0; background: #000; }
 .status { padding: 8px 12px; font-size: 13px; border-top: 1px solid var(--line); background: var(--panel); white-space: pre-wrap; }
 .status.ok { color: var(--green); }
@@ -42,7 +47,7 @@ nav li button.modified::after { content: " ●"; color: var(--gold); }
 .status.info { color: var(--muted); }
 
 @media (max-width: 900px) {
-  main { grid-template-columns: 1fr; grid-template-rows: auto 45vh 55vh; }
+  main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   nav { border-right: 0; border-bottom: 1px solid var(--line); padding: 6px 0; overflow: visible; }
   nav h2, .hint { display: none; }
   nav ul { display: flex; overflow-x: auto; }
