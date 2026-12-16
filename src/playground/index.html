@@ -8,15 +8,11 @@
   <title>Open Code Football · Playground</title>
   <link rel="stylesheet" href="playground.css">
 </head>
-<body>
+<body class="console-open">
   <header>
     <h1>Open Code Football <span>Playground</span></h1>
-    <p class="tagline">Edit the game's real TypeScript code and run it right here. Built with <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>.</p>
-    <div class="actions">
-      <button id="run" type="button" class="primary">▶ Run <kbd>Ctrl/⌘+Enter</kbd></button>
-      <button id="reset-file" type="button">Reset file</button>
-      <button id="reset-all" type="button">Reset all</button>
-    </div>
+    <p class="tagline">Edit the game's real TypeScript code, then type <b>run</b>. Built with <a href="https://opencode.ai" target="_blank" rel="noopener noreferrer">OpenCode</a>.</p>
+    <button id="console-toggle" type="button" class="active" aria-controls="console">▣ Console</button>
   </header>
   <main>
     <nav aria-label="Source files">
@@ -30,15 +26,25 @@
         <pre id="gutter" aria-hidden="true"></pre>
         <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Source code"></textarea>
       </div>
-      <div id="status" class="status info" role="status"></div>
     </section>
+    <aside id="console" aria-label="Console">
+      <div class="console-head">
+        <span>Console</span>
+        <button id="console-close" type="button" title="Close the console">✕</button>
+      </div>
+      <div id="log" aria-live="polite"></div>
+      <form id="prompt">
+        <span class="caret">›</span>
+        <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type run and press Enter" aria-label="Command">
+      </form>
+    </aside>
   </main>
-  <!-- the game: opens over the whole screen on Run, closes back to the code -->
+  <!-- the game: opens over the whole screen on run, closes back to the code -->
   <div id="stage" hidden>
     <div class="stage-bar">
       <span class="stage-title">Open Code Football</span>
       <span id="stage-status"></span>
-      <button id="close" type="button">✕ Back to code <kbd>Esc</kbd></button>
+      <button id="close" type="button">✕ Exit <kbd>Esc</kbd></button>
     </div>
     <iframe id="game" title="Open Code Football" allow="fullscreen; gamepad; autoplay"></iframe>
   </div>

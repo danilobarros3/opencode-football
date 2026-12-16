@@ -1,6 +1,7 @@
-// Playground editor: lists the game's TypeScript files, lets you edit them, compiles them in the
-// browser (TypeScript's transpileModule, loaded from generated/typescript.js) and runs the result in
-// the game iframe. Edits are kept in localStorage; nothing is sent anywhere.
+// Playground: the game's TypeScript files in an editor on the left and a console on the right.
+// Typing `run` in the console compiles the code in the browser (TypeScript's transpileModule, loaded
+// from generated/typescript.js) and plays it fullscreen; Exit / Esc comes back to the code.
+// Edits are kept in localStorage; nothing is sent anywhere.
 import { parseToEditor, type CompiledFiles, type ToRunner } from './protocol.js';
 
 // ---- the slice of the TypeScript compiler API we use (global `ts` from generated/typescript.js)
@@ -34,11 +35,13 @@ const fileList = el('files', HTMLUListElement);
 const code = el('code', HTMLTextAreaElement);
 const gutter = el('gutter', HTMLPreElement);
 const fileName = el('file-name', HTMLSpanElement);
-const status = el('status', HTMLDivElement);
 const frame = el('game', HTMLIFrameElement);
-const runBtn = el('run', HTMLButtonElement);
-const resetBtn = el('reset-file', HTMLButtonElement);
-const resetAllBtn = el('reset-all', HTMLButtonElement);
+const consolePanel = el('console', HTMLElement);
+const consoleToggle = el('console-toggle', HTMLButtonElement);
+const consoleClose = el('console-close', HTMLButtonElement);
+const log = el('log', HTMLDivElement);
+const prompt = el('prompt', HTMLFormElement);
+const cmd = el('cmd', HTMLInputElement);
 const stage = el('stage', HTMLDivElement);
 const stageStatus = el('stage-status', HTMLSpanElement);
 const closeBtn = el('close', HTMLButtonElement);
@@ -50,11 +53,25 @@ let pending: ToRunner | null = null;
 const edited = (f: string): string | null => localStorage.getItem(STORE + f);
 const sourceOf = (f: string): string => edited(f) ?? original[f] ?? '';
 
-function setStatus(text: string, kind: 'ok' | 'error' | 'info'): void {
-  status.textContent = text;
-  status.className = `status ${kind}`;
-  stageStatus.textContent = kind === 'ok' ? '' : text;
+type LineKind = 'ok' | 'error' | 'info' | 'cmd';
+
+/** Print a line in the console (and, for errors while playing, on the game bar too). */
+function setStatus(text: string, kind: LineKind): void {
+  const line = document.createElement('div');
+  line.className = `line ${kind}`;
+  line.textContent = kind === 'cmd' ? `› ${text}` : text;
+  log.append(line);
+  log.scrollTop = log.scrollHeight;
+  stageStatus.textContent = kind === 'error' ? text : '';
   stageStatus.className = kind === 'error' ? 'error' : '';
+}
+
+// ---- the console panel (right side): open / close
+function showConsole(show: boolean): void {
+  consolePanel.hidden = !show;
+  document.body.classList.toggle('console-open', show);
+  consoleToggle.classList.toggle('active', show);
+  if (show) cmd.focus();
 }
 
 // ---- the game stage: covers the page (and goes fullscreen) while the game runs
@@ -69,8 +86,9 @@ function closeStage(): void {
   stage.hidden = true;
   frame.src = 'about:blank'; // stops the game and its sound
   if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-  setStatus('Game closed. Edit the code and press Run (Ctrl/⌘+Enter) to play again.', 'info');
-  code.focus();
+  setStatus('Game closed. Type run to play again.', 'info');
+  if (consolePanel.hidden) code.focus();
+  else cmd.focus();
 }
 
 function renderFiles(): void {
@@ -171,22 +189,78 @@ code.addEventListener('keydown', (e) => {
     save();
   }
 });
-runBtn.addEventListener('click', run);
+// ---- console commands
+const HELP = [
+  'run            compile your code and play it fullscreen (also Ctrl/⌘+Enter in the editor)',
+  'open <file>    open a file, e.g. open game/rules.ts',
+  'files          list the files (* = changed by you)',
+  'reset          undo your changes to the open file',
+  'reset all      undo all your changes',
+  'clear          clear the console',
+  'help           show this list',
+];
+
+function execute(input: string): void {
+  const line = input.trim();
+  if (!line) return;
+  setStatus(line, 'cmd');
+  const [name = '', ...rest] = line.split(/\s+/);
+  const arg = rest.join(' ');
+  switch (name.toLowerCase()) {
+    case 'run': case 'play': case 'start':
+      run();
+      return;
+    case 'help': case '?':
+      for (const h of HELP) setStatus(h, 'info');
+      return;
+    case 'clear': case 'cls':
+      log.replaceChildren();
+      return;
+    case 'files': case 'ls':
+      for (const f of Object.keys(original)) setStatus(`${edited(f) !== null ? '*' : ' '} ${f}`, 'info');
+      return;
+    case 'open': case 'edit': {
+      const f = Object.keys(original).find((k) => k === arg || k === `${arg}.ts` || k.endsWith(`/${arg}`) || k.endsWith(`/${arg}.ts`));
+      if (f) { open(f); setStatus(`Opened ${f}.`, 'ok'); } else setStatus(`No file called "${arg}". Type files to see them.`, 'error');
+      return;
+    }
+    case 'reset':
+      if (arg.toLowerCase() === 'all') {
+        for (const f of Object.keys(original)) localStorage.removeItem(STORE + f);
+        open(current);
+        setStatus('All files are back to the original.', 'ok');
+      } else {
+        localStorage.removeItem(STORE + current);
+        open(current);
+        setStatus(`${current} is back to the original.`, 'ok');
+      }
+      return;
+    default:
+      setStatus(`Unknown command "${name}". Type run to play, or help for the list.`, 'error');
+  }
+}
+
+const history: string[] = [];
+let historyAt = 0;
+prompt.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = cmd.value;
+  if (v.trim()) { history.push(v); historyAt = history.length; }
+  cmd.value = '';
+  execute(v);
+});
+cmd.addEventListener('keydown', (e) => { // ↑ / ↓ walk through previous commands
+  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  historyAt = Math.max(0, Math.min(history.length, historyAt + (e.key === 'ArrowUp' ? -1 : 1)));
+  cmd.value = history[historyAt] ?? '';
+});
+consoleToggle.addEventListener('click', () => showConsole(consolePanel.hidden));
+consoleClose.addEventListener('click', () => showConsole(false));
 closeBtn.addEventListener('click', closeStage);
 // Esc leaves the browser's fullscreen (the browser handles that key itself); follow it back to the code
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeStage(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStage(); });
-resetBtn.addEventListener('click', () => {
-  localStorage.removeItem(STORE + current);
-  open(current);
-  setStatus(`${current} reset to the original.`, 'info');
-});
-resetAllBtn.addEventListener('click', () => {
-  if (!confirm('Discard all your changes?')) return;
-  for (const f of Object.keys(original)) localStorage.removeItem(STORE + f);
-  open(current);
-  setStatus('All files reset to the original.', 'info');
-});
 
 async function init(): Promise<void> {
   setStatus('Loading the source code…', 'info');
@@ -198,7 +272,9 @@ async function init(): Promise<void> {
   for (const [k, v] of Object.entries(data)) if (typeof v === 'string') files[k] = v;
   original = files;
   open(DEFAULT_FILE in files ? DEFAULT_FILE : Object.keys(files)[0] ?? ENTRY);
-  setStatus('Edit the code, then press Run (Ctrl/⌘+Enter) to play it fullscreen. Esc brings you back here.', 'info');
+  setStatus('Welcome! Edit the code on the left, then type run and press Enter to play fullscreen.', 'ok');
+  setStatus('Exit (or Esc) brings you back here. Type help for more commands.', 'info');
+  cmd.focus();
 }
 
 init().catch((e: unknown) => setStatus(`Could not start the playground: ${String(e)}`, 'error'));
